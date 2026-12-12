@@ -1350,7 +1350,7 @@ tls_t* VisualLeakDetector::getTls ()
 //
 VOID VisualLeakDetector::mapBlock (HANDLE heap, LPCVOID mem, SIZE_T size, bool debugcrtalloc, bool ucrt, DWORD threadId, blockinfo_t* &pblockInfo)
 {
-    std::scoped_lock lock(g_heapMapLock);
+    //std::scoped_lock lock(g_heapMapLock); ? not needed according to https://github.com/avadae/vld/commit/514027dfb280d471abcd1f1126556a98e4857b89
 
     // Record the block's information.
     blockinfo_t* blockinfo = new blockinfo_t();
@@ -1566,7 +1566,7 @@ VOID VisualLeakDetector::unmapHeap (HANDLE heap)
 VOID VisualLeakDetector::remapBlock (HANDLE heap, LPCVOID mem, LPCVOID newmem, SIZE_T size,
     bool debugcrtalloc, bool ucrt, DWORD threadId, blockinfo_t* &pblockInfo, const context_t &context)
 {
-    std::scoped_lock lock(g_heapMapLock);
+	//std::scoped_lock lock(g_heapMapLock); // not needed according to https://github.com/avadae/vld/commit/514027dfb280d471abcd1f1126556a98e4857b89
 
     if (newmem != mem) {
         // The block was not reallocated in-place. Instead the old block was
