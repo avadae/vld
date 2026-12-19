@@ -12,8 +12,6 @@ x64/
 *.*sdf
 *.suo
 ipch/
-setup/vld-*-setup.exe
-setup/Output/
 lib/gtest/msvc/bin/
 _ReSharper.Caches/
 lib/cppformat/bin/
@@ -29,5 +27,5 @@ packages/
 TestResults/
 build/
 
-!setup/dbghelp/x64/
+!lib/dbghelp/x64/
 !lib/sdl2/lib/x64/

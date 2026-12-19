@@ -1,0 +1,36 @@
+name: Build And Test
+
+on:
+  push:
+    branches: [ "dev", "master" ]
+    tags: '*'
+    paths-ignore:
+      - '**/README.md'
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [ x64, Win32 ]
+        static_crt: [ OFF, ON ]
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Configure (${{ matrix.arch }}, StaticCRT=${{ matrix.static_crt }})
+      run: cmake -S . -B build -A ${{ matrix.arch }} -DVLD_TEST_STATIC_CRT=${{ matrix.static_crt }}
+
+    - name: Build Debug
+      run: cmake --build build --config Debug --parallel
+
+    - name: Test Debug
+      run: ctest --test-dir build -C Debug --output-on-failure
+
+    - name: Build Release
+      if: matrix.static_crt == 'OFF'
+      run: cmake --build build --config Release --target vld --parallel
