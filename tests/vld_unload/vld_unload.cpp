@@ -90,24 +90,31 @@ namespace vldunload
             ExpectLeakCount(-1, z);
         }
 
-        //TEST_METHOD(TestUnloadDlls2)
-        //{
-        //    Assert::IsNull(GetModuleHandle(sVld_dll));
-        //    HMODULE hModule3 = ::LoadLibrary(_T("vld_dll1.dll"));
-        //    Assert::IsNotNull(hModule3);
-        //    int w = VLDGetLeaksCount(); // vld is loaded and counts 1 memory leak
-        //    ExpectLeakCount(1, w);
-        //    HMODULE hModule4 = ::LoadLibrary(_T("vld_dll2.dll"));
-        //    Assert::IsNotNull(hModule4);
-        //    int x = VLDGetLeaksCount(); // vld is still loaded and counts 2 memory leaks
-        //    ExpectLeakCount(2, x);
-        //    ::FreeLibrary(hModule4);    // vld is *not* unloaded here
-        //    int y = VLDGetLeaksCount();
-        //    ExpectLeakCount(2, y); // vld is still loaded and counts 2 memory leaks
-        //    ::FreeLibrary(hModule3);    // vld is unloaded here and reports 2 memory leaks
-        //    int z = VLDGetLeaksCount(); // vld is unloaded and cannot count any memory leaks
-        //    ExpectLeakCount(-1, z);
-        //}
+        TEST_METHOD(TestUnloadDlls2)
+        {
+            Assert::IsNull(GetModuleHandle(sVld_dll));
+            HMODULE hModule3 = ::LoadLibrary(_T("vld_dll1.dll"));
+            Assert::IsNotNull(hModule3);
+            int w = VLDGetLeaksCount(); // vld is loaded and counts 1 memory leak
+            ExpectLeakCount(1, w);
+            HMODULE hModule4 = ::LoadLibrary(_T("vld_dll2.dll"));
+            Assert::IsNotNull(hModule4);
+
+            wchar_t path3[MAX_PATH]{}, path4[MAX_PATH]{};
+            GetModuleFileNameW(hModule3, path3, MAX_PATH);
+            GetModuleFileNameW(hModule4, path4, MAX_PATH);
+            Logger::WriteMessage((std::wstring(L"hModule3: ") + path3).c_str());
+            Logger::WriteMessage((std::wstring(L"hModule4: ") + path4).c_str());
+
+            int x = VLDGetLeaksCount(); // vld is still loaded and counts 2 memory leaks
+            ExpectLeakCount(2, x);
+            ::FreeLibrary(hModule4);    // vld is *not* unloaded here
+            int y = VLDGetLeaksCount();
+            ExpectLeakCount(2, y); // vld is still loaded and counts 2 memory leaks
+            ::FreeLibrary(hModule3);    // vld is unloaded here and reports 2 memory leaks
+            int z = VLDGetLeaksCount(); // vld is unloaded and cannot count any memory leaks
+            ExpectLeakCount(-1, z);
+        }
 
         TEST_METHOD(TestUnloadDlls3)
         {
@@ -120,6 +127,14 @@ namespace vldunload
             ExpectLeakCount(1, w);
             HMODULE hModule6 = ::LoadLibrary(_T("vld_dll2.dll"));
             Assert::IsNotNull(hModule6);
+
+            wchar_t path3[MAX_PATH]{}, path4[MAX_PATH]{};
+            GetModuleFileNameW(hModule5, path3, MAX_PATH);
+            GetModuleFileNameW(hModule6, path4, MAX_PATH);
+            Logger::WriteMessage((std::wstring(L"hModule5: ") + path3).c_str());
+            Logger::WriteMessage((std::wstring(L"hModule6: ") + path4).c_str());
+
+
             int x = VLDGetLeaksCount(); // vld is still loaded and counts 2 memory leaks
             ExpectLeakCount(2, x);
             ::FreeLibrary(hModule5);    // vld is *not* unloaded here
