@@ -2,7 +2,7 @@ name: Build And Test
 
 on:
   push:
-    branches: [ "dev", "master" ]
+    branches: [ "dev", "master", "feature/cmake" ]
     tags: '*'
     paths-ignore:
       - '**/README.md'
