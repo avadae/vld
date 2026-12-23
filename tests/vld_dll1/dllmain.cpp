@@ -3,6 +3,7 @@
 #include <assert.h>
 
 #include <string>
+#include <iostream>
 
 // Here we static initialize a string within the DLL
 // Previous versions of VLD would flag this as a leak, make sure it does not
@@ -17,7 +18,7 @@ BOOL APIENTRY DllMain(HMODULE hModule,
     case DLL_PROCESS_ATTACH: {
         void* leak = malloc(9);
 
-        OutputDebugString(L"DllMain: DLL_PROCESS_ATTACH Dll1\n");
+        std::cout << "DllMain: DLL_PROCESS_ATTACH Dll1\n" << std::endl;
 
         break;
     }
@@ -30,7 +31,7 @@ BOOL APIENTRY DllMain(HMODULE hModule,
     case DLL_PROCESS_DETACH: {
         //assert(1 == VLDGetThreadLeaksCount(GetCurrentThreadId()));
 
-        OutputDebugString(L"DllMain: DLL_PROCESS_DETACH Dll1\n");
+        std::cout << "DllMain: DLL_PROCESS_DETACH Dll1\n" << std::endl;
 
         break;
     }

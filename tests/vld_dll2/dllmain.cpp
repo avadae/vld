@@ -2,6 +2,7 @@
 #include "pch.h"
 #include <stdlib.h>
 #include <assert.h>
+#include <iostream>
 
 BOOL APIENTRY DllMain( HMODULE hModule,
                        DWORD  ul_reason_for_call,
@@ -12,7 +13,7 @@ BOOL APIENTRY DllMain( HMODULE hModule,
     case DLL_PROCESS_ATTACH: {
         void* leak = malloc(15);
         
-		OutputDebugString(L"DllMain: DLL_PROCESS_ATTACH Dll2\n");
+        std::cout << "DllMain: DLL_PROCESS_ATTACH Dll2\n" << std::endl;
 
         break;
     }
@@ -25,7 +26,7 @@ BOOL APIENTRY DllMain( HMODULE hModule,
     case DLL_PROCESS_DETACH: {
         //assert(1 == VLDGetThreadLeaksCount(GetCurrentThreadId()));
 
-        OutputDebugString(L"DllMain: DLL_PROCESS_DETACH Dll2\n");
+        std::cout << "DllMain: DLL_PROCESS_DETACH Dll2\n" << std::endl;
 
         break;
     }
