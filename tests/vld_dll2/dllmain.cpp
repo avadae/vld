@@ -11,6 +11,9 @@ BOOL APIENTRY DllMain( HMODULE hModule,
     switch (ul_reason_for_call) {
     case DLL_PROCESS_ATTACH: {
         void* leak = malloc(15);
+        
+		OutputDebugString(L"DllMain: DLL_PROCESS_ATTACH Dll2\n");
+
         break;
     }
     case DLL_THREAD_ATTACH: {
@@ -21,6 +24,9 @@ BOOL APIENTRY DllMain( HMODULE hModule,
     }
     case DLL_PROCESS_DETACH: {
         //assert(1 == VLDGetThreadLeaksCount(GetCurrentThreadId()));
+
+        OutputDebugString(L"DllMain: DLL_PROCESS_DETACH Dll2\n");
+
         break;
     }
     }

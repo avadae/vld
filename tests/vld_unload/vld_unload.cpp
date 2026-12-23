@@ -106,6 +106,8 @@ namespace vldunload
             Logger::WriteMessage((std::wstring(L"hModule3: ") + path3).c_str());
             Logger::WriteMessage((std::wstring(L"hModule4: ") + path4).c_str());
 
+            VLDReportLeaks();
+
             int x = VLDGetLeaksCount(); // vld is still loaded and counts 2 memory leaks
             ExpectLeakCount(2, x);
             ::FreeLibrary(hModule4);    // vld is *not* unloaded here
