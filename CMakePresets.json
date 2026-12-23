@@ -1,0 +1,71 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "vs-ide-x64",
+      "displayName": "Visual Studio",
+      "generator": "Visual Studio 18 2026",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build/vs-x64",
+      "cacheVariables": {
+        "VLD_ARCH": "x64"
+      }
+    },
+    {
+      "name": "vs-ide-x86",
+      "displayName": "Visual Studio Win32/x86",
+      "generator": "Visual Studio 18 2026",
+      "architecture": {
+        "value": "Win32",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build/vs-x86",
+      "cacheVariables": {
+        "VLD_ARCH": "x86"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "vs-debug-x64",
+      "configurePreset": "vs-ide-x64",
+      "configuration": "Debug"
+    },
+    {
+      "name": "vs-debug-x86",
+      "configurePreset": "vs-ide-x86",
+      "configuration": "Debug"
+    },
+    {
+      "name": "vs-release-x64",
+      "configurePreset": "vs-ide-x64",
+      "configuration": "Release"
+    },
+    {
+      "name": "vs-release-x86",
+      "configurePreset": "vs-ide-x86",
+      "configuration": "Release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "vs-debug-x64",
+      "configurePreset": "vs-ide-x64",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "vs-debug-x86",
+      "configurePreset": "vs-ide-x86",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
