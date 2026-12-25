@@ -196,6 +196,24 @@ static void diagWrite(const char* msg) {
 
 BOOL NtDllPatch(const PBYTE pReturnAddress, NTDLL_LDR_PATCH &NtDllPatch)
 {
+    const auto diagPatchFail = [](unsigned int branchId, unsigned int line, DWORD err) {
+        char buf[220];
+        char* p = buf;
+        char* end = buf + sizeof(buf) - 1;
+        p = putStr(p, end, "[VLD-DIAG] NtDllPatch FAIL branch=");
+        p = putDec(p, end, branchId);
+        p = putStr(p, end, " line=");
+        p = putDec(p, end, line);
+        p = putStr(p, end, " err=");
+        p = putDec(p, end, err);
+        p = putStr(p, end, " tid=");
+        p = putDec(p, end, static_cast<unsigned long long>(GetCurrentThreadId()));
+        p = putStr(p, end, "\n");
+        *p = '\0';
+        diagWrite(buf);
+        };
+
+
     if (NtDllPatch.bState == FALSE) {
 #ifdef _WIN64
         BYTE ptr[] = { '?', 0x8B, '?' };                                     // mov r9, r..
@@ -215,6 +233,25 @@ BOOL NtDllPatch(const PBYTE pReturnAddress, NTDLL_LDR_PATCH &NtDllPatch)
 
         NtDllPatch.nDetourSize = _countof(ptr) + nParamSize + _countof(mov) + _countof(jmp);
         NtDllPatch.pDetourAddress = NtDllFindDetourAddress(pReturnAddress, NtDllPatch.nDetourSize);
+
+        char infoBuf[320];
+        char* ip = infoBuf;
+        char* iend = infoBuf + sizeof(infoBuf) - 1;
+        ip = putStr(ip, iend, "[VLD-DIAG] NtDllPatch info pRet=");
+        ip = putHex(ip, iend, reinterpret_cast<unsigned long long>(pReturnAddress));
+        ip = putStr(ip, iend, " pPatch=");
+        ip = putHex(ip, iend, reinterpret_cast<unsigned long long>(NtDllPatch.pPatchAddress));
+        ip = putStr(ip, iend, " pCall=");
+        ip = putHex(ip, iend, reinterpret_cast<unsigned long long>(pCallAddress));
+        ip = putStr(ip, iend, " pDetour=");
+        ip = putHex(ip, iend, reinterpret_cast<unsigned long long>(NtDllPatch.pDetourAddress));
+        ip = putStr(ip, iend, " patchSz=");
+        ip = putDec(ip, iend, static_cast<unsigned long long>(NtDllPatch.nPatchSize));
+        ip = putStr(ip, iend, " detourSz=");
+        ip = putDec(ip, iend, static_cast<unsigned long long>(NtDllPatch.nDetourSize));
+        ip = putStr(ip, iend, "\n");
+        *ip = '\0';
+        diagWrite(infoBuf);
 
         if (NtDllPatch.pPatchAddress && NtDllPatch.pDetourAddress && ((_countof(jmp) + _countof(call)) <= NtDllPatch.nPatchSize)) {
             memcpy(NtDllPatch.pBackup, NtDllPatch.pPatchAddress, NtDllPatch.nPatchSize);
@@ -277,7 +314,16 @@ BOOL NtDllPatch(const PBYTE pReturnAddress, NTDLL_LDR_PATCH &NtDllPatch)
 
                     NtDllPatch.bState = TRUE;
                 }
+                else {
+                    diagPatchFail(3, __LINE__, GetLastError());
+                }
             }
+            else {
+                diagPatchFail(2, __LINE__, GetLastError());
+            }
+        }
+        else {
+            diagPatchFail(1, __LINE__, GetLastError());
         }
     }
 
