@@ -29,7 +29,7 @@ jobs:
       run: cmake --build build --config Debug --parallel
 
     - name: Test Debug
-      run: ctest --test-dir build -C Debug -j 1 -R vld_unload --output-on-failure
+      run: ctest --test-dir build -C Debug -j 1 -R vld_unload -V
 
     - name: Build Release
       run: cmake --build build --config Release --target vld --parallel
