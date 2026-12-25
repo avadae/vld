@@ -939,6 +939,37 @@ VOID VisualLeakDetector::attachToLoadedModules (ModuleSet *newmodules)
         updateit = newit;
         (*updateit).flags = moduleFlags;
 
+        if (_wcsicmp(modulename, L"vld_dll1.dll") == 0 || _wcsicmp(modulename, L"vld_dll2.dll") == 0) {
+            const DWORD symErr = SymbolsLoaded ? 0 : GetLastError();
+            const unsigned int excluded = (moduleFlags & VLD_MODULE_EXCLUDED) ? 1u : 0u;
+            const unsigned int symLoadedFlag = (moduleFlags & VLD_MODULE_SYMBOLSLOADED) ? 1u : 0u;
+
+            char buf[320];
+            char* p = buf;
+            char* end = buf + sizeof(buf) - 1;
+            p = putStr(p, end, "[VLD-DIAG] mod=");
+            for (const WCHAR* w = modulename; *w && p < end; ++w) {
+                *p++ = (*w < 0x80) ? static_cast<char>(*w) : '?';
+            }
+            p = putStr(p, end, " base=");
+            p = putHex(p, end, static_cast<unsigned long long>(modulebase));
+            p = putStr(p, end, " state=");
+            p = putDec(p, end, state);
+            p = putStr(p, end, " sym=");
+            p = putDec(p, end, SymbolsLoaded ? 1u : 0u);
+            p = putStr(p, end, "/");
+            p = putDec(p, end, symLoadedFlag);
+            p = putStr(p, end, " err=");
+            p = putDec(p, end, symErr);
+            p = putStr(p, end, " excl=");
+            p = putDec(p, end, excluded);
+            p = putStr(p, end, " flags=");
+            p = putHex(p, end, moduleFlags);
+            p = putStr(p, end, "\n");
+            *p = '\0';
+            diagWrite(buf);
+        }
+
         // Attach to the module.
         PatchModule(modulelocal, m_patchTable, _countof(m_patchTable));
 
