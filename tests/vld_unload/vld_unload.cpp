@@ -93,11 +93,11 @@ namespace vldunload
         TEST_METHOD(TestUnloadDlls2)
         {
             Assert::IsNull(GetModuleHandle(sVld_dll));
-            HMODULE hModule3 = ::LoadLibrary(_T("vld_dll1.dll"));
+            HMODULE hModule3 = ::LoadLibrary(_T("vld_dll2.dll"));
             Assert::IsNotNull(hModule3);
             int w = VLDGetLeaksCount(); // vld is loaded and counts 1 memory leak
             ExpectLeakCount(1, w);
-            HMODULE hModule4 = ::LoadLibrary(_T("vld_dll2.dll"));
+            HMODULE hModule4 = ::LoadLibrary(_T("vld_dll1.dll"));
             Assert::IsNotNull(hModule4);
 
             wchar_t path3[MAX_PATH]{}, path4[MAX_PATH]{};
