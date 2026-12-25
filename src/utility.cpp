@@ -463,6 +463,14 @@ static BOOL VLDVirtualProtect(PROTECT_HANDLE protect_handle, LPVOID address, SIZ
         SIZE_T size_in_page = page_address + PAGE_SIZE - current_address;
         SIZE_T size_to_protect = (size_in_page < size) ? size_in_page : size;
 
+        MEMORY_BASIC_INFORMATION mbi{};
+        if (VirtualQuery((LPCVOID)current_address, &mbi, sizeof(mbi)) != sizeof(mbi) ||
+            mbi.State != MEM_COMMIT ||
+            (mbi.Protect & PAGE_GUARD))
+        {
+            return FALSE;
+        }
+
         result = VirtualProtect((LPVOID)current_address, size_to_protect, protect, &protect_handle->old_protect[page_count]);
         if (!result)
         {
