@@ -2459,6 +2459,35 @@ SIZE_T VisualLeakDetector::GetThreadLeaksCount(DWORD threadId)
 
 SIZE_T VisualLeakDetector::ReportLeaks( )
 {
+    const void* caller = _ReturnAddress();
+    HMODULE callerMod = nullptr;
+    GetModuleHandleExW(
+        GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+        reinterpret_cast<LPCWSTR>(caller),
+        &callerMod);
+
+    WCHAR callerPath[MAX_PATH] = {};
+    if (callerMod) {
+        GetModuleFileNameW(callerMod, callerPath, MAX_PATH);
+    }
+
+    char buf[420];
+    char* p = buf;
+    char* end = buf + sizeof(buf) - 1;
+    p = putStr(p, end, "[VLD-DIAG] ReportLeaks caller=");
+    p = putHex(p, end, reinterpret_cast<unsigned long long>(caller));
+    p = putStr(p, end, " modBase=");
+    p = putHex(p, end, reinterpret_cast<unsigned long long>(callerMod));
+    p = putStr(p, end, " tid=");
+    p = putDec(p, end, static_cast<unsigned long long>(GetCurrentThreadId()));
+    p = putStr(p, end, " mod=");
+    for (const WCHAR* w = callerPath; *w && p < end; ++w) {
+        *p++ = (*w < 0x80) ? static_cast<char>(*w) : '?';
+    }
+    p = putStr(p, end, "\n");
+    *p = '\0';
+    diagWrite(buf);
+
     if (m_options & VLD_OPT_VLDOFF) {
         // VLD has been turned off.
         return 0;
@@ -2466,7 +2495,7 @@ SIZE_T VisualLeakDetector::ReportLeaks( )
 
     PreloadSymsrvDll();
 
-    static std::atomic<unsigned long long> s_reportCount{ 0 };
+    /*static std::atomic<unsigned long long> s_reportCount{ 0 };
     const unsigned long long repSeq = s_reportCount.fetch_add(1, std::memory_order_acq_rel) + 1;
     char buf[160];
     char* p = buf;
@@ -2479,7 +2508,7 @@ SIZE_T VisualLeakDetector::ReportLeaks( )
     p = putDec(p, end, static_cast<unsigned long long>(GetCurrentThreadId()));
     p = putStr(p, end, "\n");
     *p = '\0';
-    diagWrite(buf);
+    diagWrite(buf);*/
 
     // Generate a memory leak report for each heap in the process.
     SIZE_T leaksCount = 0;
