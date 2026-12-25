@@ -2466,6 +2466,21 @@ SIZE_T VisualLeakDetector::ReportLeaks( )
 
     PreloadSymsrvDll();
 
+    static std::atomic<unsigned long long> s_reportCount{ 0 };
+    const unsigned long long repSeq = s_reportCount.fetch_add(1, std::memory_order_acq_rel) + 1;
+    char buf[160];
+    char* p = buf;
+    char* end = buf + sizeof(buf) - 1;
+    p = putStr(p, end, "[VLD-DIAG] ReportLeaks seq=");
+    p = putDec(p, end, repSeq);
+    p = putStr(p, end, " this=");
+    p = putHex(p, end, reinterpret_cast<unsigned long long>(this));
+    p = putStr(p, end, " tid=");
+    p = putDec(p, end, static_cast<unsigned long long>(GetCurrentThreadId()));
+    p = putStr(p, end, "\n");
+    *p = '\0';
+    diagWrite(buf);
+
     // Generate a memory leak report for each heap in the process.
     SIZE_T leaksCount = 0;
     std::scoped_lock lock(g_heapMapLock);
