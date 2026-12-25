@@ -164,6 +164,35 @@ typedef struct _NTDLL_LDR_PATCH {
 
 NTDLL_LDR_PATCH patch;
 
+static char* putStr(char* p, char* end, const char* s) {
+    while (*s && p < end) *p++ = *s++;
+    return p;
+}
+static char* putHex(char* p, char* end, unsigned long long v) {
+    static const char hex[] = "0123456789ABCDEF";
+    char tmp[16];
+    int n = 0;
+    do { tmp[n++] = hex[v & 0xF]; v >>= 4; } while (v && n < 16);
+    p = putStr(p, end, "0x");
+    while (n > 0 && p < end) *p++ = tmp[--n];
+    return p;
+}
+static char* putDec(char* p, char* end, unsigned long long v) {
+    char tmp[24];
+    int n = 0;
+    do { tmp[n++] = static_cast<char>('0' + (v % 10)); v /= 10; } while (v && n < 24);
+    while (n > 0 && p < end) *p++ = tmp[--n];
+    return p;
+}
+
+static void diagWrite(const char* msg) {
+    HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
+    if (h && h != INVALID_HANDLE_VALUE) {
+        DWORD written = 0;
+        WriteFile(h, msg, static_cast<DWORD>(strlen(msg)), &written, nullptr);
+    }
+}
+
 
 BOOL NtDllPatch(const PBYTE pReturnAddress, NTDLL_LDR_PATCH &NtDllPatch)
 {
@@ -251,6 +280,22 @@ BOOL NtDllPatch(const PBYTE pReturnAddress, NTDLL_LDR_PATCH &NtDllPatch)
             }
         }
     }
+
+    char buf[260];
+    char* p = buf;
+    char* end = buf + sizeof(buf) - 1;
+    p = putStr(p, end, "[VLD-DIAG] NtDllPatch state=");
+    p = putDec(p, end, static_cast<unsigned long long>(NtDllPatch.bState));
+    p = putStr(p, end, " pPatch=");
+    p = putHex(p, end, reinterpret_cast<unsigned long long>(NtDllPatch.pPatchAddress));
+    p = putStr(p, end, " pDetour=");
+    p = putHex(p, end, reinterpret_cast<unsigned long long>(NtDllPatch.pDetourAddress));
+    p = putStr(p, end, " tid=");
+    p = putDec(p, end, static_cast<unsigned long long>(GetCurrentThreadId()));
+    p = putStr(p, end, "\n");
+    *p = '\0';
+    diagWrite(buf);
+
     return NtDllPatch.bState;
 }
 
@@ -607,34 +652,7 @@ void VisualLeakDetector::checkInternalMemoryLeaks()
     }
 }
 
-static char* putStr(char* p, char* end, const char* s) {
-    while (*s && p < end) *p++ = *s++;
-    return p;
-}
-static char* putHex(char* p, char* end, unsigned long long v) {
-    static const char hex[] = "0123456789ABCDEF";
-    char tmp[16];
-    int n = 0;
-    do { tmp[n++] = hex[v & 0xF]; v >>= 4; } while (v && n < 16);
-    p = putStr(p, end, "0x");
-    while (n > 0 && p < end) *p++ = tmp[--n];
-    return p;
-}
-static char* putDec(char* p, char* end, unsigned long long v) {
-    char tmp[24];
-    int n = 0;
-    do { tmp[n++] = static_cast<char>('0' + (v % 10)); v /= 10; } while (v && n < 24);
-    while (n > 0 && p < end) *p++ = tmp[--n];
-    return p;
-}
 
-static void diagWrite(const char* msg) {
-    HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
-    if (h && h != INVALID_HANDLE_VALUE) {
-        DWORD written = 0;
-        WriteFile(h, msg, static_cast<DWORD>(strlen(msg)), &written, nullptr);
-    }
-}
 
 
 // Destructor - Detaches Visual Leak Detector from all modules loaded in the
@@ -2388,6 +2406,20 @@ NTSTATUS VisualLeakDetector::_LdrUnloadDll(IN PVOID BaseAddress)
 
 VOID VisualLeakDetector::RefreshModules()
 {
+    static std::atomic<unsigned long long> s_refreshSeq{ 0 };
+    const unsigned long long seq = s_refreshSeq.fetch_add(1, std::memory_order_acq_rel) + 1;
+
+    char buf[160];
+    char* p = buf;
+    char* end = buf + sizeof(buf) - 1;
+    p = putStr(p, end, "[VLD-DIAG] RefreshModules seq=");
+    p = putDec(p, end, seq);
+    p = putStr(p, end, " tid=");
+    p = putDec(p, end, static_cast<unsigned long long>(GetCurrentThreadId()));
+    p = putStr(p, end, "\n");
+    *p = '\0';
+    diagWrite(buf);
+
     if (m_options & VLD_OPT_VLDOFF)
         return;
 
